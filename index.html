@@ -1148,6 +1148,7 @@ function drawExtras(){
   if(state==='idle'){
     if(asleep){x.fillStyle=INK;x.textAlign='left';x.font=`bold 13px ${FONT}`;x.fillText('z',p.x+38,GROUND-58-(t*.3)%20);x.font=`bold 17px ${FONT}`;x.fillText('Z',p.x+48,GROUND-70-(t*.3+10)%22)}
     if(coneY!==null)drawConeAt(p.x+6,coneY);
+    drawHoldMe();
   }
   if(crack){x.save();x.strokeStyle='rgba(35,35,35,.85)';x.lineWidth=1.6;x.beginPath();for(const s of crack.l){x.moveTo(s[0],s[1]);x.lineTo(s[2],s[3])}x.stroke();x.fillStyle='rgba(255,255,255,.5)';circ(crack.cx,crack.cy,5);x.restore()}
   for(const q of fireworks){x.globalAlpha=Math.max(0,1-q.t/60);x.fillStyle=q.c;x.fillRect(q.x,q.y,3,3)}x.globalAlpha=1;
@@ -1323,6 +1324,7 @@ function pPro(){
 
 
 /* ================= selfie mode: your face on Pucifer ================= */
+let holdAt=performance.now()+12000+Math.random()*20000,holdTill=0;
 let faceImg=null,faceArmed=false,pressTimer=null,camStream=null;
 ACH.selfie=["Face Only a Mammy Could Love","Put yer own face on a tardigrade. Why."];
 try{localStorage.removeItem('knobRunnerFace')}catch(e){}   // faces are never kept: one game only
@@ -1332,6 +1334,20 @@ function drawFace(cx,cy,r,dead){
   x.save();x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.closePath();x.clip();x.drawImage(faceImg,cx-r,cy-r,r*2,r*2);x.restore();
   x.strokeStyle=INK;x.lineWidth=1.5;x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.stroke();
   if(dead){x.strokeStyle='#c0392b';x.lineWidth=2;x.beginPath();for(const ox of [-4,4]){x.moveTo(cx+ox-2.5,cy-4.5);x.lineTo(cx+ox+2.5,cy+.5);x.moveTo(cx+ox+2.5,cy-4.5);x.lineTo(cx+ox-2.5,cy+.5)}x.stroke()}
+}
+function drawHoldMe(){
+  const now=performance.now();
+  if(now>holdAt&&now>holdTill){
+    if(asleep||coneY!==null||mdOpen()||faceImg||(typeof bubble!=='undefined'&&bubble))holdAt=now+4000;
+    else{holdTill=now+3200;holdAt=now+25000+Math.random()*35000}
+  }
+  if(now>holdTill||state!=='idle')return;
+  const k=Math.min(1,(holdTill-now)/400,(3200-(holdTill-now))/300),bob=Math.sin(now/140)*2;
+  const tx=p.x+70,ty=GROUND-62+bob,hx=p.x+42,hy=GROUND-40;
+  x.save();x.globalAlpha=Math.max(0,k);x.strokeStyle='#c0392b';x.fillStyle='#c0392b';x.lineWidth=2;x.lineCap='round';
+  x.beginPath();x.moveTo(tx-2,ty+4);x.quadraticCurveTo(tx-12,ty+16,hx+5,hy);x.stroke();
+  const a=Math.atan2(hy-(ty+16),hx+5-(tx-12));x.beginPath();x.moveTo(hx+5,hy);x.lineTo(hx+5-8*Math.cos(a-.5),hy-8*Math.sin(a-.5));x.lineTo(hx+5-8*Math.cos(a+.5),hy-8*Math.sin(a+.5));x.closePath();x.fill();
+  x.font=`italic bold 11px ${FONT}`;x.textAlign='left';x.fillText('hold me..',tx,ty);x.restore();
 }
 function stopCam(){if(camStream){for(const tr of camStream.getTracks())tr.stop();camStream=null}}
 function pSelfie(){
