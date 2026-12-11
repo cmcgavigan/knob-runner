@@ -84,7 +84,7 @@ const deaths={
   loo:["Ran into the jacks. Occupied.","Portaloo'd.","Someone's in there, ya animal."],
   drop:["Dive-bombed by a nutsack.","Ballsed it up.","Should've stayed on the ground, ya eejit."]
 };
-const lines=["Me back's fucked.","Who left their tits on site?","Is it Friday yet?","Health and safety my hole.","Survived a vacuum for this shite.","Eight legs and still no lift home.","Tea break? TEA BREAK?","That's not in the method statement.","Water bear? Beer bear.","Who's knob is that?","Pull your jeans up, Dessie."];
+const lines=["Me back's fucked.","Who left their tits on site?","Is it Friday yet?","Health and safety my hole.","Survived a vacuum for this shite.","Eight legs and still no lift home.","Tea break? TEA BREAK?","That's not in the method statement.","Water bear? Beer bear.","Who's knob is that?","Pull your jeans up, Pucifer."];
 const taunts=["Not bad for a gobshite.","Keep her lit!","Ye wee ripper.","Still shite though.","Look at you go, ya header."];
 const signTexts=["NO WANKING ON SITE","CAUTION: FALLING NUTSACKS","MIND YER BOLLOCKS","HARD HATS. NOT HARD-ONS.","BUILDER'S ARSE ZONE","TITS AHEAD 200 m","PPE: PANTS PLEASE, EEJIT","DUCK OR GET DICKED","NO PISSING ON THE SCAFFOLD","NO DRUGS ON SITE (EXCEPT ETHER)"];
 const DRUGS=['joint','pill','lsd','teq','bud','ether'];
@@ -92,7 +92,7 @@ const SZ={joint:[28,12],pill:[20,20],lsd:[20,20],teq:[16,20],salt:[14,22],lemon:
 const INTRO={joint:"Bro... are your fuckin' eyes red, bro?",pill:"Me jaw's fucked and I love every single one of yous.",lsd:"Holy shit. The fucking cones are talking.",teq:"Is diis all you got, ya fuckin' gringo?",bud:"Quick, someone get me something German, for fuck's sake.",ether:"Which fuckin' way is forward, lads?"};
 const INAME={joint:'JOINT',pill:'PILL',lsd:'ACID',teq:'TEQUILA',bud:'LAGER',ether:'ETHER'};
 const NAMES=["Mike Hunt","Ben Dover","Hugh Jass","Phil McCracken","Dixie Normous","Mike Oxlong","Haywood Jablowme","Hugh Janus","Jack Hoff","Anita Dick",
- "Gobshite Supreme","Bollix O'Bollix","Captain Bellend","Sir Wankalot","Builder's Bum Barry","Knobhead Kev","Fart-Jump Frank","Cone Botherer","Pissy Pants Pat","Tea Break Tosser","Scaffold Wanker","The Portaloo Phantom","Saggy Sack Sean","Skidmark Steve","Dessie's Crack",
+ "Gobshite Supreme","Bollix O'Bollix","Captain Bellend","Sir Wankalot","Builder's Bum Barry","Knobhead Kev","Fart-Jump Frank","Cone Botherer","Pissy Pants Pat","Tea Break Tosser","Scaffold Wanker","The Portaloo Phantom","Saggy Sack Sean","Skidmark Steve","Pucifer's Crack",
  "Tit Tower Tim","Tardigrade Twat","Water Bear Wanker","Space Bollocks","Ether Eejit","Lager Lout Dolores","Acid Arsehole","Stoned Shitehawk","Pill Popping Prick","Titty McTitface","Tequila Gringo",
  "Twat Waffle","Cock Womble","Jizz Trumpet","Fart Knocker","Bum Gravy","Knob Jockey","Wank Stain","Arse Biscuit","Fanny Batter","Shart Attack","Moist Gerald","Nob Cheese","Ball Bag","Sweaty Bollocks","Damp Gusset"];
 let board=[],entry=null;
@@ -260,7 +260,7 @@ function applyDrug(k){
   let n=0;try{n=audio().currentTime}catch(e){}
   switch(k){
     case'joint':fx.joint=600;musicPref='reggae';say(pick(["Irie, ya bollix.","Everything's grand. Grand.","Who slowed the world down?"]));break;
-    case'pill':fx.pill=480;musicPref='trance';say(pick(["I love yous all. Even Dessie.","Me jaw's going like a cement mixer.","HANDS IN THE AIR, LADS!"]));break;
+    case'pill':fx.pill=480;musicPref='trance';say(pick(["I love yous all. Even Pucifer.","Me jaw's going like a cement mixer.","HANDS IN THE AIR, LADS!"]));break;
     case'lsd':fx.lsd=720;musicPref='lsd';say(pick(["The cones are breathing...","I can hear the colours, man.","Is the portaloo looking at me?"]));break;
     case'teq':teq={stage:1,wait:50};musicPref='mex';say("Salt! Where's the salt?");break;
     case'salt':teq={stage:2,wait:50};say("Lemon! Gimme the lemon!");break;
@@ -357,7 +357,7 @@ function update(f){
     if(o.type==='arse'&&!o.farted&&o.dying===undefined&&!p.onGround&&o.x<p.x+34&&o.x+o.w>p.x){
       o.farted=1;fart(o.x+25,GROUND-22);
       for(let i=0;i<5;i++)puffs.push({x:o.x+20+Math.random()*10,y:GROUND-30-i*12,r:3+Math.random()*3,ttl:35+Math.random()*15});
-      if(Math.random()<.4)say(pick(["Jesus, Dessie!","That's a curry, that.","Me eyes are watering.","Ya dirty bastard."]));
+      if(Math.random()<.4)say(pick(["Jesus, Pucifer!","That's a curry, that.","Me eyes are watering.","Ya dirty bastard."]));
     }
     if(o.type==='pint'&&!o.got&&hit(b,o)){
       o.got=1;locked=360;beers++;
@@ -729,7 +729,7 @@ function draw(){
   if(nice>0)centerText('nice.',90,22);
 
   const showB=state!=='run'&&(board.length||entry),mx=showB?285:W/2;
-  if(state==='idle'){centerText('KNOB RUNNER',95,34,mx);centerText('space / tap',125,14,mx)}
+  if(state==='idle'){centerText('KNOB RUNNER',90,34,mx);centerText('starring Pucifer, the hard-as-nails tardigrade',112,12,mx);centerText('space / tap',134,14,mx)}
   if(state==='dead'){centerText('G A M E   O V E R',85,26,mx);centerText(msg,115,16,mx);if(!entry)centerText('again, ya gobshite?',140,13,mx)}
   if(showB)drawBoard();
 
@@ -803,7 +803,7 @@ const ACH={
   quitter:["Commitment Issues","Tried to quit 3 times. Still here. Pathetic."],
   pisser:["Professional Pisser","Pissed on 10 things in one run. Prostate of steel."],
   farter:["Fart Connoisseur","25 fart-jumps in one run. Open a fucking window."],
-  adwatch:["Ad Survivor","Sat through a whole ad. Even Dessie skips them."],
+  adwatch:["Ad Survivor","Sat through a whole ad. Even Pucifer skips them."],
   darkness:["Who Turned the Lights Off?","Playing in the dark like a creep."],
   nice:["Clicked OK With Your Face","Error 69 resolved. Nice."],
   puncher:["Poke Poke Punch","Poked him till he smashed the screen. Happy now?"],
@@ -880,7 +880,7 @@ function pBack(){
     g.beginPath();g.moveTo(160,110);g.lineTo(160,180);g.stroke();
     g.fillStyle=DENIM;g.fillRect(50,178,220,42);g.strokeRect(50,178,220,42);
     g.strokeStyle='#2a2018';g.lineWidth=1.3;g.beginPath();for(let i=0;i<14;i++){const hx=152+Math.random()*16,hy=120+Math.random()*50;g.moveTo(hx,hy);g.lineTo(hx+(Math.random()-.5)*8,hy-5)}g.stroke();
-    $('bkt').textContent="That's not a back, Dessie. Pull them up.";
+    $('bkt').textContent="That's not a back, Pucifer. Pull them up.";
     $('bkb').innerHTML='<button onclick="closeMd()">BACK TO THE GAME</button>';
   }
   const shave=e=>{
@@ -920,11 +920,11 @@ const TERMS=[
  '2.2 We accept no liability for injury caused by laughing, snorting tea out your nose, or being caught by your boss. Especially your boss.',
  '3.1 All tits depicted are fictional. Any resemblance to real tits, living or dead, is coincidental and frankly flattering.',
  '3.2 All knobs depicted have wings. Real knobs do not have wings. If yours does, see a doctor, then a priest.',
- '4.1 The tardigrade is a trained professional. Do not attempt to survive the vacuum of space at home.',
+ '4.1 Pucifer is a trained professional and hard as nails, like every other tardigrade. Do not attempt to survive the vacuum of space at home.',
  '4.2 The tardigrade is not paid. Neither is anyone else. This is not a real company, ya eejit.',
  '5.1 Pints consumed in-game do not count towards your weekly units. Unfortunately.',
- '5.2 Ether is not a lifestyle choice. Neither is Dessie.',
- '6.1 Dessie\'s crack is load-bearing and may not be filled, grouted or looked at directly without written consent from Dessie.',
+ '5.2 Ether is not a lifestyle choice. Neither is Pucifer.',
+ '6.1 Pucifer\'s crack is load-bearing and may not be filled, grouted or looked at directly without written consent from Pucifer.',
  '7.1 The Hall of Shame is final. Your name is not your name. Your name is now Moist Gerald. Live with it.',
  '8.1 The Player agrees not to lick the screen.',
  '8.2 If the Player has already licked the screen, see clause 8.1, ya dirty animal.',
@@ -952,8 +952,8 @@ function pTerms(){
 /* ---------- CREDITS ---------- */
 function pCredits(){
   let who='You, probably';try{who=localStorage.getItem('knobRunnerLastName')||who}catch(e){}
-  const L=[['','KNOB RUNNER'],['Starring','A tardigrade in a hard hat'],['Executive Producer','Mammy'],['Catering','Dessie'],['Pervert in charge',who],
-   ['Weirdo with the erection','Flying Knob #3'],['Back hair','Dessie, again'],['Stunt arse','Dessie, still'],['Tits','Various, uncredited'],
+  const L=[['','KNOB RUNNER'],['Starring','Pucifer, the hard-as-nails tardigrade'],['Origin story','Born of a tardigrade mum, mixed with a tardigrade dad. Not sure how else that was supposed to go.'],['Special ability','Hard as nails. Like every other tardigrade'],['Executive Producer','Mammy'],['Catering','Pucifer'],['Pervert in charge',who],
+   ['Weirdo with the erection','Flying Knob #3'],['Back hair','Pucifer, again'],['Stunt arse','Pucifer, still'],['Tits','Various, uncredited'],
    ['Music','A computer, doing its best'],['Health & Safety','None whatsoever'],['Legal','The pub'],['No tardigrades were harmed','except emotionally'],
    ['Special thanks','Nobody. You did this to yourself.']];
   openMd(`<div class="cr0"><div class="crr">${L.map(([a,b])=>`<div><small>${esc(a)}</small><br><b>${esc(b)}</b></div>`).join('')}</div></div><button onclick="closeMd()">ENOUGH</button>`);
@@ -998,7 +998,7 @@ function pRevive(){reviveOn=false;sadTrombone();openMd(`<h2 style="margin:4px 0"
 
 /* ---------- ADS ---------- */
 const ADS=[
- ["DESSIE'S PORTALOO HIRE","We've seen worse. Probably. Don't look down.","Weekend special: €9.99 a dump"],
+ ["PUCIFER'S PORTALOO HIRE","We've seen worse. Probably. Don't look down.","Weekend special: €9.99 a dump"],
  ["RE-WIPE™ RECYCLED BOG ROLL","Sun-dried on the scaffold. Mostly brown-free.","Now 2-ply (one side used)"],
  ["PRE-LOVED Y-FRONTS","Broken in for ye. Skid marks are a design feature.","3 pairs for a fiver, no sniffing in store"],
  ["HAND-ME-DOWN JOHNNIES","Rinsed twice. Tested once. Fits most.","Buy one, get the box free"],
@@ -1006,7 +1006,7 @@ const ADS=[
  ["EAU DE BUILDER","Notes of diesel, sweat, Monday and regret.","Smell like a Tuesday on site"],
  ["FART-IN-A-JAR","Limited edition: Curry Night. Hand-squeezed.","Collectors only. Do NOT open indoors."],
  ["MAMMY'S GUILT HOTLINE","She's not angry. She's just disappointed.","Calls charged at your conscience"],
- ["DESSIE'S BACK HAIR TRANSPLANTS","Straight off the back and onto your head. Still warm.","Free consultation, no gloves"],
+ ["PUCIFER'S BACK HAIR TRANSPLANTS","Straight off the back and onto your head. Still warm.","Free consultation, no gloves"],
  ["DAMP GUSSET DRY CLEANERS","We don't ask. You don't tell. Nobody sniffs.","Same-day service, peg provided"],
  ["HI-VIS LINGERIE","Be seen. By everyone. From the motorway.","Reflective in all the wrong places"],
  ["BUILDER'S CRACK FILLER","For the gap you didn't know everyone could see.","Grout-grey or Tan"],
@@ -1178,8 +1178,8 @@ Object.assign(ACH,{
   combo:["Follow-Through","Triple fart-jump. Check yer kecks."],
   timber:["Timber!","Watched a tit tower collapse. Majestic."],
   rain:["Pissing Wet","Made it rain on a tardigrade. Prick."],
-  dessie:["Seen Too Much","Summoned Dessie. You can't unsee that."],
-  streaker:["Night Shift","Caught Dessie's midnight run. Bollock naked."],
+  pucifer:["Seen Too Much","Summoned Pucifer. You can't unsee that."],
+  streaker:["Night Shift","Caught Pucifer's midnight run. Bollock naked."],
   ghost:["Ghosted","Died so often he came back to haunt ye."],
   pro:["Big Spender","Tried to pay €69.99 for bigger knobs."],
   share:["Grassed Yerself Up","Nearly told Mammy everything."],
@@ -1217,8 +1217,8 @@ function tickExtras2(raw){
 }
 
 /* ---------- drawing ---------- */
-function drawDessieBack(X){
-  // Dessie seen from behind: hat, hi-vis, bare arse, jeans round the ankles
+function drawPuciferBack(X){
+  // Pucifer seen from behind: hat, hi-vis, bare arse, jeans round the ankles
   const G=GROUND,st=Math.floor(t/12)%2;
   x.save();x.lineWidth=2;x.strokeStyle=INK;
   x.fillStyle=DENIM;x.fillRect(X+4,G-10,30,10);x.strokeRect(X+4,G-10,30,10);
@@ -1243,7 +1243,7 @@ function drawStreaker(X){
 }
 function drawExtras2(){
   for(const w of walkers){
-    if(w.type==='dessie'){drawDessieBack(w.x);if(w.t<150){x.save();x.font=`bold 11px ${FONT}`;x.fillStyle=INK;x.textAlign='center';x.fillText(w.t<75?'Alright?':'Lovely day for it.',w.x+19,GROUND-104);x.restore()}}
+    if(w.type==='pucifer'){drawPuciferBack(w.x);if(w.t<150){x.save();x.font=`bold 11px ${FONT}`;x.fillStyle=INK;x.textAlign='center';x.fillText(w.t<75?'Alright?':'Lovely day for it.',w.x+19,GROUND-104);x.restore()}}
     else drawStreaker(w.x);
   }
   if(rain){
@@ -1286,19 +1286,19 @@ function pCaptcha(){
   paint();
 }
 function pCookie(){
-  openMd(`<b style="font-size:18px">&#127850; We use cookies.</b><div style="margin:8px 0">And biscuits. And Dessie's crumbs.<br>Some of them were on the floor.</div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button id="ck1">ACCEPT</button><button id="ck2">ACCEPT HARDER</button></div><div style="margin-top:8px"><a href="#" id="ck3" style="color:#888;font-size:12px">Manage preferences</a></div><div id="ckm">&nbsp;</div>`);
+  openMd(`<b style="font-size:18px">&#127850; We use cookies.</b><div style="margin:8px 0">And biscuits. And Pucifer's crumbs.<br>Some of them were on the floor.</div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button id="ck1">ACCEPT</button><button id="ck2">ACCEPT HARDER</button></div><div style="margin-top:8px"><a href="#" id="ck3" style="color:#888;font-size:12px">Manage preferences</a></div><div id="ckm">&nbsp;</div>`);
   $('ck1').onclick=closeMd;
   $('ck2').onclick=()=>{award('biscuit');$('ckm').textContent='Ooh. Harder.';setTimeout(closeMd,1000)};
   $('ck3').onclick=e=>{e.preventDefault();$('ckm').textContent='No.'};
 }
 function pUpdate(){
   if(mdOpen()||state!=='idle')return;
-  const steps=['1 of 69: more tits','14 of 69: re-greasing Dessie','23 of 69: polishing the knobs','41 of 69: informing Mammy','68 of 69: deleting yer browser history (ye\'re welcome)','69 of 69: nice.'];
+  const steps=['1 of 69: more tits','14 of 69: re-greasing Pucifer','23 of 69: polishing the knobs','41 of 69: informing Mammy','68 of 69: deleting yer browser history (ye\'re welcome)','69 of 69: nice.'];
   let i=0;openMd(`<b>UPDATING KNOB RUNNER</b><div class="bar"><i id="ubar"></i></div><div id="utx">Installing update ${steps[0]}...</div><div id="unotes"></div>`,()=>clearInterval(iv));
   const iv=setInterval(()=>{i++;const b=$('ubar');if(!b){clearInterval(iv);return}b.style.width=Math.min(100,i/steps.length*100)+'%';
     if(i<steps.length){$('utx').textContent='Installing update '+steps[i]+'...';return}
     clearInterval(iv);$('utx').innerHTML='<b>Patch notes</b>';
-    $('unotes').innerHTML='<div style="text-align:left;font-size:13px;margin:6px 0 10px">- Fixed Dessie\'s crack (it\'s back)<br>- Tits now 12% bouncier<br>- Knobs fly 4% more erratically<br>- Mammy now rings 20% more often<br>- Removed the bug where you were good at this</div><button onclick="closeMd()">GRAND</button>'},700);
+    $('unotes').innerHTML='<div style="text-align:left;font-size:13px;margin:6px 0 10px">- Fixed Pucifer\'s crack (it\'s back)<br>- Tits now 12% bouncier<br>- Knobs fly 4% more erratically<br>- Mammy now rings 20% more often<br>- Removed the bug where you were good at this</div><button onclick="closeMd()">GRAND</button>'},700);
 }
 function pShare(){
   award('share');const who=realName();
@@ -1313,7 +1313,7 @@ function pShare(){
     setTimeout(()=>{if($('sh4'))$('sh4').innerHTML='Only joking. Nothing was sent. Or was it?<br><button onclick="closeMd()">SHITE</button>'},3600)},45);
 }
 function pPro(){
-  openMd(`<b style="font-size:20px">KNOB RUNNER PRO</b><div style="margin:10px 0;text-align:left">&#10003; Bigger knobs<br>&#10003; Heavier tits<br>&#10003; Dessie in 4K<br>&#10003; Mammy on mute</div><div style="font-size:24px;font-weight:bold;color:#c0392b">&euro;69.99</div><button id="pb" style="margin-top:8px">BUY NOW</button><div id="pm">&nbsp;</div>`);
+  openMd(`<b style="font-size:20px">KNOB RUNNER PRO</b><div style="margin:10px 0;text-align:left">&#10003; Bigger knobs<br>&#10003; Heavier tits<br>&#10003; Pucifer in 4K<br>&#10003; Mammy on mute</div><div style="font-size:24px;font-weight:bold;color:#c0392b">&euro;69.99</div><button id="pb" style="margin-top:8px">BUY NOW</button><div id="pm">&nbsp;</div>`);
   $('pb').onclick=()=>{award('pro');$('pb').disabled=true;$('pm').textContent='Processing...';setTimeout(()=>{if($('pm')){$('pm').innerHTML="Card declined. Even yer bank's embarrassed.<br><button onclick='closeMd()'>FAIR ENOUGH</button>"}},1400)};
 }
 
@@ -1347,11 +1347,11 @@ addEventListener('keydown',e=>{
   if(eth<0&&state==='run')[up,dn]=[dn,up];
   if(up){if(!e.repeat)jump()}else if(dn)p.duckHeld=true;
   if(e.key.length===1){
-    buf=(buf+e.key.toLowerCase()).slice(-8);
+    buf=(buf+e.key.toLowerCase()).slice(-10);
     if(buf.endsWith('pints')&&state==='run'){buf='';beers=0;piss+=5;locked=360;say("Five pints in. Stand back.")}
     if(buf.endsWith('gonzo')&&state==='run'){buf='';applyDrug(pick(DRUGS))}
     if(buf.endsWith('poison')){buf='';togglePoison()}
-    if(buf.endsWith('dessie')){buf='';walkers.push({type:'dessie',x:-60,vx:1.3,t:0});award('dessie')}
+    if(buf.endsWith('pucifer')){buf='';walkers.push({type:'pucifer',x:-60,vx:1.3,t:0});award('pucifer')}
     if(buf.endsWith('craic')&&state==='run'){craic=480;buf='';[523,659,784,1047].forEach((n,i)=>setTimeout(()=>beep(n,.12,'triangle',.06),i*90))}
   }
 });
