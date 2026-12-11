@@ -430,6 +430,7 @@ function drawPlayer(){
     x.fillStyle=locked>0?PINK:SKIN;circ(L+50,T+16,4);x.stroke();
     x.fillStyle=INK;circ(L+52,T+16,1.2);lips(L+51,T+19.5);
     drawEye(L+42,T+12,false);
+    drawFace(L+44,T+13,9,false);
     drawHeadwear(L+30,T-2);
     return;
   }
@@ -449,6 +450,7 @@ function drawPlayer(){
   x.fillStyle=locked>0?PINK:SKIN;circ(L+31,T+15,4);x.stroke();
   x.fillStyle=INK;circ(L+33,T+15,1.2);lips(L+32.5,T+18.5);
   drawEye(L+24,T+11,dead);
+  drawFace(L+22,T+15,10.5,dead);
   drawHeadwear(L+6,T-1);
 }
 
@@ -934,6 +936,7 @@ const TERMS=[
  '12.1 Refunds are available for the full amount paid, being fuck all.',
  '13.1 Farts are non-transferable and may not be resold, bottled or framed.',
  '14.6 POISON PICKER. On the start screen, type the word "poison", or tap the tardigrade\'s hard hat five times. Pick yer poison. You can\'t die in there. Tell nobody, ya snitch.',
+ '14.7 SELFIE MODE. Type "selfie", or hold your finger on Pucifer for two seconds on the start screen. Your face goes on him for one game, then it is binned. Nothing is kept. We do not want it.',
  '15.1 The Player acknowledges they have been called a gobshite and accepts it with good grace.',
  '15.2 The Player further acknowledges that they are, on balance, a bit of a bollocks.',
  '16.1 Disputes shall be settled at the pub. Loser buys. Winner also buys.',
@@ -1048,7 +1051,7 @@ function poisonStage(k){
 function doPause(){if(state==='run'&&pauseT<=0){pauseT=170;say("Can't stop, I'm on piece rate.")}}
 
 /* ---------- per-frame bits ---------- */
-function onReset(){runStart=performance.now();stats={farts:0,kills:0};err69=null;errDone=false;crack=null;stamp=null;record=null;asleep=false;idleT=0;coneY=null;pauseT=0;reviveOn=false;fireworks=[];fartFlash=0;flashIn=150;$('fk').classList.remove('on');combo=0;lastFart=false;launched=false;lagDone=false;lagT=0;duckT=0;duckSaid=false;vatDone=false;batDone=batDone;nightSeen=-1;rain=null;last69=-1;if(darkMode)award('darkness')}
+function onReset(){if(faceImg){if(faceArmed){faceImg=null;faceArmed=false}else faceArmed=true}runStart=performance.now();stats={farts:0,kills:0};err69=null;errDone=false;crack=null;stamp=null;record=null;asleep=false;idleT=0;coneY=null;pauseT=0;reviveOn=false;fireworks=[];fartFlash=0;flashIn=150;$('fk').classList.remove('on');combo=0;lastFart=false;launched=false;lagDone=false;lagT=0;duckT=0;duckSaid=false;vatDone=false;batDone=batDone;nightSeen=-1;rain=null;last69=-1;if(darkMode)award('darkness')}
 function onDeath(){
   deathCount++;reviveOn=Math.random()<.5;pauseT=0;
   if(performance.now()-runStart<3000)award('fastdeath');
@@ -1109,6 +1112,7 @@ function blockPointer(e){
     const r=c.getBoundingClientRect(),cx=(e.clientX-r.left)/r.width*W,cy=(e.clientY-r.top)/r.height*H;
     if(cx>54&&cx<96&&cy>GROUND-62&&cy<GROUND-44){const now=performance.now();hatTaps=now-hatAt<2000?hatTaps+1:1;hatAt=now;beep(500+hatTaps*80,.05,'square',.03);if(hatTaps>=5){hatTaps=0;togglePoison()}return true}
     if(cx>54&&cx<100&&cy>=GROUND-44&&cy<GROUND+4){
+      clearTimeout(pressTimer);pressTimer=setTimeout(()=>{if(state==='idle'&&!mdOpen()){pokes=0;pSelfie()}},2000);
       pokes++;
       if(pokes<10){say(pick(['Oi.','Stop that.','Fuck off.','Do that again, I dare ye.','I know where ye live.']));beep(300,.05,'square',.04)}
       else{pokes=0;punch();}
@@ -1317,6 +1321,52 @@ function pPro(){
   $('pb').onclick=()=>{award('pro');$('pb').disabled=true;$('pm').textContent='Processing...';setTimeout(()=>{if($('pm')){$('pm').innerHTML="Card declined. Even yer bank's embarrassed.<br><button onclick='closeMd()'>FAIR ENOUGH</button>"}},1400)};
 }
 
+
+/* ================= selfie mode: your face on Pucifer ================= */
+let faceImg=null,faceArmed=false,pressTimer=null,camStream=null;
+ACH.selfie=["Face Only a Mammy Could Love","Put yer own face on a tardigrade. Why."];
+try{localStorage.removeItem('knobRunnerFace')}catch(e){}   // faces are never kept: one game only
+addEventListener('pointerup',()=>clearTimeout(pressTimer));addEventListener('pointercancel',()=>clearTimeout(pressTimer));
+function drawFace(cx,cy,r,dead){
+  if(!faceImg)return;
+  x.save();x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.closePath();x.clip();x.drawImage(faceImg,cx-r,cy-r,r*2,r*2);x.restore();
+  x.strokeStyle=INK;x.lineWidth=1.5;x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.stroke();
+  if(dead){x.strokeStyle='#c0392b';x.lineWidth=2;x.beginPath();for(const ox of [-4,4]){x.moveTo(cx+ox-2.5,cy-4.5);x.lineTo(cx+ox+2.5,cy+.5);x.moveTo(cx+ox+2.5,cy-4.5);x.lineTo(cx+ox-2.5,cy+.5)}x.stroke()}
+}
+function stopCam(){if(camStream){for(const tr of camStream.getTracks())tr.stop();camStream=null}}
+function pSelfie(){
+  if(mdOpen())return;
+  openMd(`<b style="font-size:18px">SELFIE MODE</b><div style="font-size:12px;margin:4px 0 8px">Line yer face up in the circle, ya beauty.</div>
+  <div style="position:relative;width:240px;height:240px;max-width:70vw;max-height:70vw;margin:auto;background:#222;overflow:hidden;border:3px solid #535353">
+    <video id="sv" playsinline muted autoplay style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1)"></video>
+    <canvas id="sp" width="240" height="240" style="display:none;position:absolute;inset:0;width:100%;height:100%"></canvas>
+    <div style="position:absolute;left:50%;top:50%;width:62%;height:62%;transform:translate(-50%,-50%);border:3px dashed #ffd84a;border-radius:50%;pointer-events:none"></div>
+  </div>
+  <div id="sm" style="min-height:20px;margin:8px 0">Waking up the camera...</div>
+  <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button id="ss" disabled>SNAP</button><button id="sr" style="display:none">RETAKE</button><button id="su" style="display:none">USE IT</button><button id="sc">CANCEL</button></div>`,stopCam);
+  const v=$('sv'),pc=$('sp');let shot=null;
+  $('sc').onclick=closeMd;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('sm').textContent='No camera here. No face. Coward.';return}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:640}},audio:false}).then(st=>{
+    if(!mdOpen()){for(const tr of st.getTracks())tr.stop();return}
+    camStream=st;v.srcObject=st;v.play().catch(()=>{});$('sm').textContent='Smile. Or don\'t. Pucifer won\'t.';$('ss').disabled=false;
+  }).catch(()=>{$('sm').textContent='Camera said no. Probably for the best.'});
+  $('ss').onclick=()=>{
+    if(!v.videoWidth)return;
+    const vw=v.videoWidth,vh=v.videoHeight,sz=Math.min(vw,vh)*.62,sx=(vw-sz)/2,sy=(vh-sz)/2;
+    const out=document.createElement('canvas');out.width=out.height=96;const g=out.getContext('2d');
+    g.translate(96,0);g.scale(-1,1);g.drawImage(v,sx,sy,sz,sz,0,0,96,96);
+    shot=out.toDataURL('image/jpeg',.85);
+    const pg2=pc.getContext('2d');pg2.fillStyle='#222';pg2.fillRect(0,0,240,240);pg2.save();pg2.beginPath();pg2.arc(120,120,74,0,7);pg2.clip();pg2.drawImage(out,46,46,148,148);pg2.restore();
+    pc.style.display='block';v.style.visibility='hidden';beep(1200,.05,'square',.04);
+    $('ss').style.display='none';$('sr').style.display='';$('su').style.display='';$('sm').textContent='Jesus. Use that?';
+  };
+  $('sr').onclick=()=>{pc.style.display='none';v.style.visibility='';$('ss').style.display='';$('sr').style.display='none';$('su').style.display='none';$('sm').textContent='Go again. Try to look less guilty.'};
+  $('su').onclick=()=>{
+    if(!shot)return;faceArmed=false;
+    const im=new Image();im.onload=()=>{faceImg=im;closeMd();award('selfie');say(pick(["Christ. Is that yer actual face?","Well. Pucifer's had worse days.","Hard as nails. Face like a slapped arse."]))};im.src=shot;
+  };
+}
 let last=performance.now();
 function loop(now){
   const raw=Math.min(3,(now-last)/16.67);last=now;
@@ -1351,6 +1401,7 @@ addEventListener('keydown',e=>{
     if(buf.endsWith('pints')&&state==='run'){buf='';beers=0;piss+=5;locked=360;say("Five pints in. Stand back.")}
     if(buf.endsWith('gonzo')&&state==='run'){buf='';applyDrug(pick(DRUGS))}
     if(buf.endsWith('poison')){buf='';togglePoison()}
+    if(buf.endsWith('selfie')){buf='';if(state!=='run')pSelfie()}
     if(buf.endsWith('pucifer')){buf='';walkers.push({type:'pucifer',x:-60,vx:1.3,t:0});award('pucifer')}
     if(buf.endsWith('craic')&&state==='run'){craic=480;buf='';[523,659,784,1047].forEach((n,i)=>setTimeout(()=>beep(n,.12,'triangle',.06),i*90))}
   }
