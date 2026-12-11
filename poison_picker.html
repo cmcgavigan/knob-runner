@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Knob Runner: Pick Yer Poison</title>
+<meta name="claude:search" content="Knob Runner is a crude adult endless-runner game in the style of an offline browser dino game. A tardigrade in a hard hat and hi-vis vest runs across a building site, jumping and ducking past cartoon obstacles and grabbing joke power-ups that change the music and the screen. Tap or press space to jump, hold down to duck.">
 <style>
 html,body{margin:0;height:100%;background:#f7f7f7;overflow:hidden;font-family:"Courier New",monospace}
 body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:background .6s}
@@ -19,12 +20,17 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
 #rot span{font-size:54px;display:inline-block;animation:tilt 1.6s ease-in-out infinite}
 @keyframes tilt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
+#nm{display:none;position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:8;background:#fff;border:3px solid #535353;padding:14px 16px;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;max-width:94vw;font:bold 15px "Courier New",monospace;color:#535353}
+#nm.on{display:flex}#nm b{width:100%;text-align:center}
+#nm input{font:bold 16px "Courier New",monospace;border:2px solid #535353;padding:8px;width:14em;max-width:60vw;-webkit-user-select:text;user-select:text}
+#nm button{font:bold 16px "Courier New",monospace;background:#535353;color:#fff;border:0;padding:10px 16px;cursor:pointer}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="menu"><b>PICK YER POISON</b>
 <button data-k="joint">1 JOINT</button><button data-k="pill">2 PILL</button><button data-k="lsd">3 ACID</button><button data-k="teq">4 TEQUILA</button><button data-k="bud">5 LAGER</button><button data-k="ether">6 ETHER</button><button data-k="pints">7 FIVE PINTS</button></div>
+<div id="nm"><b>TOP 3, YA JAMMY BASTARD. NAME?</b><input id="nmi" maxlength="16" autocomplete="off" spellcheck="false"><button id="nmb">SAVE</button></div>
 <div id="rot"><span>&#128241;</span>Turn yer phone sideways, ya eejit.</div>
 <script>
 const c=document.getElementById('c'),x=c.getContext('2d');
@@ -56,6 +62,13 @@ const DRUGS=['joint','pill','lsd','teq','bud','ether'];
 const SZ={joint:[28,12],pill:[20,20],lsd:[20,20],teq:[16,20],salt:[14,22],lemon:[22,12],bud:[14,24],ether:[16,28]};
 const INTRO={joint:"Bro... are your fuckin' eyes red, bro?",pill:"Me jaw's fucked and I love every single one of yous.",lsd:"Holy shit. The fucking cones are talking.",teq:"Is diis all you got, ya fuckin' gringo?",bud:"Quick, someone get me something German, for fuck's sake.",ether:"Which fuckin' way is forward, lads?"};
 const INAME={joint:'JOINT',pill:'PILL',lsd:'ACID',teq:'TEQUILA',bud:'LAGER',ether:'ETHER'};
+const NAMES=["Mike Hunt","Ben Dover","Hugh Jass","Phil McCracken","Dixie Normous","Mike Oxlong","Haywood Jablowme","Hugh Janus","Jack Hoff","Anita Dick",
+ "Gobshite Supreme","Bollix O'Bollix","Captain Bellend","Sir Wankalot","Builder's Bum Barry","Knobhead Kev","Fart-Jump Frank","Cone Botherer","Pissy Pants Pat","Tea Break Tosser","Scaffold Wanker","The Portaloo Phantom","Saggy Sack Sean","Skidmark Steve","Dessie's Crack",
+ "Tit Tower Tim","Tardigrade Twat","Water Bear Wanker","Space Bollocks","Ether Eejit","Lager Lout Dolores","Acid Arsehole","Stoned Shitehawk","Pill Popping Prick","Titty McTitface","Tequila Gringo",
+ "Twat Waffle","Cock Womble","Jizz Trumpet","Fart Knocker","Bum Gravy","Knob Jockey","Wank Stain","Arse Biscuit","Fanny Batter","Shart Attack","Moist Gerald","Nob Cheese","Ball Bag","Sweaty Bollocks","Damp Gusset"];
+let board=[],entry=null;
+try{board=JSON.parse(localStorage.getItem('knobRunnerBoard')||'[]').filter(r=>r&&typeof r.n==='string'&&typeof r.s==='number').slice(0,3)}catch(e){board=[]}
+const saveBoard=()=>{try{localStorage.setItem('knobRunnerBoard',JSON.stringify(board))}catch(e){}};
 const pick=a=>a[Math.random()*a.length|0];
 const say=s=>bubble={text:s,ttl:150};
 
@@ -185,6 +198,7 @@ function reset(){score=0;scoreF=0;dist=0;speed=6;obs=[{type:'knob',x:W+20,y:GROU
   p.y=0;p.vy=0;p.duck=false;p.onGround=true;p.canFart=true;craic=0;lastMilestone=0;nice=0;flash=0;locked=0;puffs=[];bubble=null;nextBubble=300;sign=null;signIn=100;eggs={};beers=0;piss=0;stream=null;clearFx();intro=null;state='run'}
 function jump(){
   try{audio().resume()}catch(e){}
+  if(entry)return;
   if(state==='idle'||(state==='dead'&&performance.now()-deadAt>400)){reset();return}
   if(state!=='run')return;
   if(p.onGround){p.vy=12.5;p.onGround=false;beep(660,.08)}
@@ -194,6 +208,19 @@ function die(type){
   state='dead';deadAt=performance.now();msg=pick(deaths[type]);bubble=null;stream=null;clearFx();
   if(score>hi){hi=score;try{localStorage.setItem('knobRunnerHi',hi)}catch(e){}}
   beep(140,.35,'sawtooth',.06);
+  if(score>0&&(board.length<3||score>board[board.length-1].s)){
+    entry={stage:'type',t:0,score};
+    setTimeout(()=>{if(entry&&entry.stage==='type'){const nm=document.getElementById('nm'),i=document.getElementById('nmi');i.value='';nm.classList.add('on');try{i.focus()}catch(e){}}},500);
+  }
+}
+function submitName(){
+  if(!entry||entry.stage!=='type')return;
+  const i=document.getElementById('nmi'),typed=(i.value||'').trim().slice(0,16)||'Nameless Wonder';
+  document.getElementById('nm').classList.remove('on');i.blur();
+  const keep=NAMES.find(n=>n.toLowerCase()===typed.toLowerCase());
+  let fin=keep||pick(NAMES);
+  const row={n:typed,s:entry.score};board.push(row);board.sort((a,b)=>b.s-a.s);board=board.slice(0,3);
+  Object.assign(entry,{stage:'show',t:0,row,typed,fin,keep:!!keep});
 }
 
 function applyDrug(k){
@@ -594,7 +621,25 @@ function drawBubble(){
   x.fillStyle=INK;x.textAlign='left';x.fillText(bubble.text,bx+7,by+14);
 }
 
-function centerText(s,y,size){x.font=`bold ${size}px ${FONT}`;x.textAlign='center';x.fillStyle=INK;x.fillText(s,W/2,y)}
+function centerText(s,y,size,cx=W/2){x.font=`bold ${size}px ${FONT}`;x.textAlign='center';x.fillStyle=INK;x.fillText(s,cx,y)}
+function shownName(r){
+  if(!entry||entry.row!==r)return r.n;
+  if(entry.stage==='scramble'){const f=entry.fin,k=entry.t/45,ch='#@%&*!?$';let o='';for(let i=0;i<f.length;i++)o+=i<f.length*k||f[i]===' '?f[i]:ch[Math.random()*ch.length|0];return o}
+  return r.n;
+}
+function drawBoard(){
+  const X=568,Y=58,w=220,h=entry&&entry.stage!=='type'?96:80;
+  x.save();x.fillStyle='rgba(255,255,255,.9)';x.fillRect(X-10,Y-26,w,h);x.strokeStyle=INK;x.lineWidth=2;x.strokeRect(X-10,Y-26,w,h);
+  x.font=`bold 13px ${FONT}`;x.textAlign='left';x.fillStyle=INK;x.fillText('HALL OF SHAME',X,Y-8);
+  for(let i=0;i<3;i++){
+    const r=board[i],y=Y+12+i*17;
+    if(r&&entry&&entry.row===r&&entry.stage!=='type'){x.fillStyle=Math.floor(t/8)%2?'#ffd84a':'#ffe9a0';x.fillRect(X-5,y-12,w-10,16)}
+    x.fillStyle=INK;x.font=`bold 12px ${FONT}`;x.textAlign='left';x.fillText((i+1)+'. '+(r?shownName(r):'---'),X,y);
+    x.textAlign='right';x.fillText(r?String(r.s):'',X+w-20,y);
+  }
+  if(entry&&entry.stage==='done'){x.font=`bold 11px ${FONT}`;x.textAlign='left';x.fillStyle='#c0392b';x.fillText(entry.keep?'Already perfect.':'Fixed yer name. Yer welcome.',X,Y+62)}
+  x.restore();
+}
 const drawers={boob:drawBoobs,tower:drawTower,knob:drawKnob,drop:drawDrop,arse:drawArse,cone:drawCone,loo:drawLoo,pint:drawPint,drug:drawDrug};
 const FXLAB={joint:['STONED','#3a8a3a'],pill:["BUZZIN'",'#3b7dd8'],lsd:["TRIPPIN' BALLS",'#b04dff'],drag:['DOLORES','#ff4fa3'],ether:["ETHER'D",'#7a4a1c']};
 
@@ -641,8 +686,10 @@ function draw(){
   }
   if(nice>0)centerText('nice.',90,22);
 
-  if(state==='idle'){centerText('KNOB RUNNER',95,34);centerText('space / tap',125,14)}
-  if(state==='dead'){centerText('G A M E   O V E R',85,26);centerText(msg,115,16);centerText('again, ya gobshite?',140,13)}
+  const showB=state!=='run'&&(board.length||entry),mx=showB?285:W/2;
+  if(state==='idle'){centerText('KNOB RUNNER',95,34,mx);centerText('space / tap',125,14,mx)}
+  if(state==='dead'){centerText('G A M E   O V E R',85,26,mx);centerText(msg,115,16,mx);if(!entry)centerText('again, ya gobshite?',140,13,mx)}
+  if(showB)drawBoard();
 
   // acid: wavy slices + rolling rainbow over everything
   if(fx.lsd>0&&state==='run'){
@@ -700,6 +747,12 @@ function loop(now){
   const raw=Math.min(3,(now-last)/16.67);last=now;
   if(intro){intro.t+=raw;t+=raw*.5;if(intro.t>=150)intro=null;draw();if(intro)drawIntro();requestAnimationFrame(loop);return}
   if(state==='run')for(const k in fx)if(fx[k]>0)fx[k]=Math.max(0,fx[k]-raw);
+  if(entry&&entry.stage!=='type'){
+    entry.t+=raw;
+    if(entry.stage==='show'&&entry.t>(entry.keep?30:60)){entry.stage=entry.keep?'done':'scramble';entry.t=0;if(entry.keep){entry.row.n=entry.fin;saveBoard()}else fartSound()}
+    else if(entry.stage==='scramble'&&entry.t>45){entry.row.n=entry.fin;saveBoard();entry.stage='done';entry.t=0}
+    else if(entry.stage==='done'&&entry.t>100)entry=null;
+  }
   const tgt=fx.ether>0&&state==='run'?-1:1;eth+=Math.max(-raw/50,Math.min(raw/50,tgt-eth));
   update(raw*(fx.joint>0?.55:1)*(fx.pill>0?1.45:1)*Math.abs(eth));
   updateMusic();
@@ -707,8 +760,10 @@ function loop(now){
 }
 requestAnimationFrame(loop);
 
+document.getElementById('nmb').addEventListener('click',submitName);
 const UPK=['Space','ArrowUp','KeyW'],DNK=['ArrowDown','KeyS'];
 addEventListener('keydown',e=>{
+  if(entry&&entry.stage==='type'){if(e.key==='Enter'){e.preventDefault();submitName()}return}
   if(intro&&state==='run'){e.preventDefault();if(intro.t>20)intro=null;return}
   let up=UPK.includes(e.code),dn=DNK.includes(e.code);
   if(up||dn)e.preventDefault();
@@ -723,6 +778,7 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{if(UPK.includes(e.code)||DNK.includes(e.code))p.duckHeld=false});
 c.addEventListener('pointerdown',e=>{
+  if(entry)return;
   if(intro&&state==='run'){if(intro.t>20)intro=null;return}
   if(state!=='run'){jump();return}
   const r=c.getBoundingClientRect(),low=(e.clientY-r.top)/r.height>.62;
