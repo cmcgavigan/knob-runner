@@ -119,6 +119,24 @@ const TRACKS={
     const m=MEL[i];if(m>0){const len=(MEL[(i+1)%48]<0?1.8:.9)*sp;tone(m,t0,len,'sawtooth',.03,{lp:3200,vib:6});tone(m-12,t0,len,'square',.008,{lp:2000})}
   }}
 };
+// lager: original glam-pop stomp. ether: original space ambient
+const HOOK=[69,-1,72,74,-1,72,69,-1, 67,-1,69,-1,72,-1,-1,-1, 69,-1,72,74,-1,76,74,-1, 72,-1,74,72,69,-1,-1,-1];
+TRACKS.pop={bpm:126,div:4,play(s,t0,sp){
+  const bar=(s>>4)%4,st=s%16,r=[45,41,48,43][bar];
+  if(st===0||st===8||st===10)kick(t0,.2);
+  if(st===4||st===12){snare(t0,.045,1500);hiss(t0,.08,.03,'bandpass',900)}
+  if(st%2===0)for(const iv of [0,7,12])tone(r+12+iv,t0,sp*(st%4===0?1.6:.8),'square',.008,{lp:900});
+  if(st%4===2)hat(t0,.04,.015);
+  const m=HOOK[(s>>1)%32];if(s%2===0&&m>0)tone(m+12,t0,sp*1.9,'square',.015,{lp:3000,vib:5});
+}};
+TRACKS.space={bpm:66,div:2,play(s,t0,sp){
+  const st=s%16,ch=(s>>4)%2?[45,52,57,64]:[48,55,59,64];
+  if(st===0)ch.forEach((m,i)=>tone(m,t0,sp*16.5,i%2?'triangle':'sine',.03,{att:1.2,lp:1200}));
+  if(st%3===0&&Math.random()<.7){const m=[76,79,83,84,88,91][Math.random()*6|0];
+    tone(m,t0,1.4,'sine',.03,{att:.01});tone(m,t0+sp*3,1.2,'sine',.012,{att:.01});tone(m,t0+sp*6,1,'sine',.005,{att:.01})}
+  if(st===4||st===12)tone(72+(Math.random()*5|0)*2,t0,sp*7,'sine',.025,{att:.4,from:Math.random()<.5?-7:7,slide:sp*5,vib:6.5});
+  if(st===0)hiss(t0,sp*8,.006,'bandpass',600);
+}};
 const music={track:null,step:0,next:0,timer:null};
 function setTrack(name){
   if(music.track===name)return;music.track=name;if(!name)return;
@@ -130,10 +148,10 @@ function musicTick(){
   if(music.next<ac.currentTime-.3)music.next=ac.currentTime+.02;
   while(music.next<ac.currentTime+.12){try{T.play(music.step,music.next,sp)}catch(e){}music.next+=sp;music.step++}
 }
-const trackOn={reggae:()=>fx.joint>0,trance:()=>fx.pill>0,lsd:()=>fx.lsd>0,mex:()=>sombrero};
+const trackOn={reggae:()=>fx.joint>0,trance:()=>fx.pill>0,lsd:()=>fx.lsd>0,mex:()=>sombrero||teq.stage>0,pop:()=>fx.drag>0,space:()=>fx.ether>0};
 function updateMusic(){
   let want=null;
-  if(state==='run')want=musicPref&&trackOn[musicPref]()?musicPref:(['mex','lsd','trance','reggae'].find(k=>trackOn[k]())||null);
+  if(state==='run')want=musicPref&&trackOn[musicPref]()?musicPref:(['space','mex','lsd','trance','pop','reggae'].find(k=>trackOn[k]())||null);
   setTrack(want);
 }
 
@@ -162,12 +180,12 @@ function applyDrug(k){
     case'joint':fx.joint=600;musicPref='reggae';say(pick(["Irie, ya bollix.","Everything's grand. Grand.","Who slowed the world down?"]));break;
     case'pill':fx.pill=480;musicPref='trance';say(pick(["I love yous all. Even Dessie.","Me jaw's going like a cement mixer.","HANDS IN THE AIR, LADS!"]));break;
     case'lsd':fx.lsd=720;musicPref='lsd';say(pick(["The cones are breathing...","I can hear the colours, man.","Is the portaloo looking at me?"]));break;
-    case'teq':teq={stage:1,wait:50};say("Salt! Where's the salt?");break;
+    case'teq':teq={stage:1,wait:50};musicPref='mex';say("Salt! Where's the salt?");break;
     case'salt':teq={stage:2,wait:50};say("Lemon! Gimme the lemon!");break;
     case'lemon':teq={stage:0,wait:0};sombrero=true;piss+=10;musicPref='mex';say(pick(["¡Ándale, ya bastards!","¡Arriba! Stand back!","Olé, me bladder's full."]));break;
-    case'bud':fx.drag=600;say(pick(["Call me Dolores.","Do these legs look big in this?","Tell the lads nothing."]));
+    case'bud':fx.drag=600;musicPref='pop';say(pick(["Call me Dolores.","Do these legs look big in this?","Tell the lads nothing."]));
       try{tone(72,n,.25,'sine',.05,{from:-10,slide:.2});tone(76,n+.3,.45,'sine',.05,{from:7,slide:.4})}catch(e){}break;
-    case'ether':fx.ether=420;say(pick(["Me legs are on backwards.","Which way's forward?","Ether. Never again."]));
+    case'ether':fx.ether=420;musicPref='space';say(pick(["Me legs are on backwards.","Which way's forward?","Ether. Never again."]));
       try{tone(60,n,.8,'sawtooth',.04,{from:12,slide:.75,lp:1200})}catch(e){}break;
   }
   if(k!=='bud'&&k!=='ether')[440,554,659].forEach((m,i)=>setTimeout(()=>beep(m,.08,'triangle',.05),i*60));
