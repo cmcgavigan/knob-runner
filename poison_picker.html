@@ -14,12 +14,18 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:cente
 body.night{background:#08080a}
 canvas{width:min(100vw,1000px);transition:filter .6s;touch-action:none;-webkit-user-select:none;user-select:none}
 body.night canvas{filter:invert(1) hue-rotate(180deg)}
+html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#rot{display:none;position:fixed;inset:0;z-index:9;background:#f7f7f7;color:#535353;font:bold 18px "Courier New",monospace;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
+#rot span{font-size:54px;display:inline-block;animation:tilt 1.6s ease-in-out infinite}
+@keyframes tilt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
+@media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="menu"><b>PICK YER POISON</b>
 <button data-k="joint">1 JOINT</button><button data-k="pill">2 PILL</button><button data-k="lsd">3 ACID</button><button data-k="teq">4 TEQUILA</button><button data-k="bud">5 LAGER</button><button data-k="ether">6 ETHER</button><button data-k="pints">7 FIVE PINTS</button></div>
+<div id="rot"><span>&#128241;</span>Turn yer phone sideways, ya eejit.</div>
 <script>
 const c=document.getElementById('c'),x=c.getContext('2d');
 const W=800,H=240,GROUND=200,INK='#535353',BG='#f7f7f7',VEST='#ff7a00',PINK='#e0607e',DENIM='#4a6fa5',BEER='#d99a1e',FART='rgba(140,170,60,.45)',PISS='#e8d23a',SKIN='#d8c7a8',LOO='#3a7d44',DRESS='#ff6fb5';
