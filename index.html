@@ -22,7 +22,7 @@ c.width=W;c.height=H;
 const off=document.createElement('canvas');off.width=W;off.height=H;const ox=off.getContext('2d');
 
 let state='idle',score=0,scoreF=0,hi=0,speed=6,dist=0,obs=[],t=0,spawnIn=500,craic=0,flash=0,msg='',nice=0,lastMilestone=0,deadAt=0,buf='',locked=0,puffs=[],bubble=null,nextBubble=300,sign=null,signIn=100,eggs={},beers=0,piss=0,stream=null;
-let fx={joint:0,pill:0,lsd:0,drag:0,ether:0},teq={stage:0,wait:0},sombrero=false,musicPref=null,smokeIn=0,flipped=false;
+let fx={joint:0,pill:0,lsd:0,drag:0,ether:0},teq={stage:0,wait:0},sombrero=false,musicPref=null,smokeIn=0,eth=1;
 try{hi=+localStorage.getItem('knobRunnerHi')||0}catch(e){}
 const p={x:60,y:0,vy:0,duck:false,duckHeld:false,onGround:true,canFart:true,leg:0};
 const clouds=[{x:200,y:50},{x:520,y:80},{x:760,y:40}];
@@ -128,7 +128,7 @@ function updateMusic(){
 
 function fart(px,py){for(let i=0;i<6;i++)puffs.push({x:px-Math.random()*12,y:py+Math.random()*10-5,r:3+Math.random()*4,ttl:40+Math.random()*25});fartSound()}
 function steam(px,py){for(let i=0;i<8;i++)puffs.push({x:px+Math.random()*30-15,y:py+Math.random()*20-10,r:2+Math.random()*4,ttl:30+Math.random()*20,col:'rgba(232,210,58,.5)'})}
-function clearFx(){fx={joint:0,pill:0,lsd:0,drag:0,ether:0};teq={stage:0,wait:0};sombrero=false;musicPref=null}
+function clearFx(){fx={joint:0,pill:0,lsd:0,drag:0,ether:0};teq={stage:0,wait:0};sombrero=false;musicPref=null;eth=1}
 
 function reset(){score=0;scoreF=0;dist=0;speed=6;obs=[{type:'knob',x:W+20,y:GROUND-100,w:62,h:22,vx:1.5}];spawnIn=500;
   p.y=0;p.vy=0;p.duck=false;p.onGround=true;p.canFart=true;craic=0;lastMilestone=0;nice=0;flash=0;locked=0;puffs=[];bubble=null;nextBubble=300;sign=null;signIn=100;eggs={};beers=0;piss=0;stream=null;clearFx();state='run'}
@@ -156,7 +156,7 @@ function applyDrug(k){
     case'lemon':teq={stage:0,wait:0};sombrero=true;piss+=10;musicPref='mex';say(pick(["¡Ándale, ya bastards!","¡Arriba! Stand back!","Olé, me bladder's full."]));break;
     case'bud':fx.drag=600;say(pick(["Call me Dolores.","Do these legs look big in this?","Tell the lads nothing."]));
       try{tone(72,n,.25,'sine',.05,{from:-10,slide:.2});tone(76,n+.3,.45,'sine',.05,{from:7,slide:.4})}catch(e){}break;
-    case'ether':fx.ether=360;say(pick(["Me legs are on backwards.","Which way's forward?","Ether. Never again."]));
+    case'ether':fx.ether=420;say(pick(["Me legs are on backwards.","Which way's forward?","Ether. Never again."]));
       try{tone(60,n,.8,'sawtooth',.04,{from:12,slide:.75,lp:1200})}catch(e){}break;
   }
   if(k!=='bud'&&k!=='ether')[440,554,659].forEach((m,i)=>setTimeout(()=>beep(m,.08,'triangle',.05),i*60));
@@ -603,15 +603,21 @@ function draw(){
     ['#ff0040','#ff9900','#ffee00','#00dd55','#0099ff','#9933ff','#ff0040'].forEach((cc,i)=>g.addColorStop(i/6,cc));
     x.fillStyle=g;x.fillRect(0,0,W,H);x.restore();
   }
+  // ether: squeeze in as the world stops, flip at the standstill, open back out
+  if(eth<.999){
+    const s=(Math.sign(eth)||1)*(.55+.45*Math.abs(eth));
+    ox.clearRect(0,0,W,H);ox.drawImage(c,0,0);x.fillStyle=BG;x.fillRect(0,0,W,H);
+    x.save();x.translate(W/2,0);x.scale(s,1);x.drawImage(off,-W/2,0);x.restore();
+  }
 }
 
 let last=performance.now();
 function loop(now){
   const raw=Math.min(3,(now-last)/16.67);last=now;
   if(state==='run')for(const k in fx)if(fx[k]>0)fx[k]=Math.max(0,fx[k]-raw);
-  update(raw*(fx.joint>0?.55:1)*(fx.pill>0?1.45:1));
+  const tgt=fx.ether>0&&state==='run'?-1:1;eth+=Math.max(-raw/50,Math.min(raw/50,tgt-eth));
+  update(raw*(fx.joint>0?.55:1)*(fx.pill>0?1.45:1)*Math.abs(eth));
   updateMusic();
-  const flip=fx.ether>0&&state==='run';if(flip!==flipped){flipped=flip;c.style.transform=flip?'scaleX(-1)':''}
   draw();requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
@@ -620,7 +626,7 @@ const UPK=['Space','ArrowUp','KeyW'],DNK=['ArrowDown','KeyS'];
 addEventListener('keydown',e=>{
   let up=UPK.includes(e.code),dn=DNK.includes(e.code);
   if(up||dn)e.preventDefault();
-  if(fx.ether>0&&state==='run')[up,dn]=[dn,up];
+  if(eth<0&&state==='run')[up,dn]=[dn,up];
   if(up){if(!e.repeat)jump()}else if(dn)p.duckHeld=true;
   if(e.key.length===1){
     buf=(buf+e.key.toLowerCase()).slice(-8);
@@ -633,7 +639,7 @@ addEventListener('keyup',e=>{if(UPK.includes(e.code)||DNK.includes(e.code))p.duc
 c.addEventListener('pointerdown',e=>{
   if(state!=='run'){jump();return}
   const r=c.getBoundingClientRect(),low=(e.clientY-r.top)/r.height>.62;
-  if(low!==(fx.ether>0))p.duckHeld=true;else jump();
+  if(low!==(eth<0))p.duckHeld=true;else jump();
 });
 addEventListener('pointerup',()=>p.duckHeld=false);
 addEventListener('pointercancel',()=>p.duckHeld=false);
