@@ -22,7 +22,7 @@ c.width=W;c.height=H;
 const off=document.createElement('canvas');off.width=W;off.height=H;const ox=off.getContext('2d');
 
 let state='idle',score=0,scoreF=0,hi=0,speed=6,dist=0,obs=[],t=0,spawnIn=500,craic=0,flash=0,msg='',nice=0,lastMilestone=0,deadAt=0,buf='',locked=0,puffs=[],bubble=null,nextBubble=300,sign=null,signIn=100,eggs={},beers=0,piss=0,stream=null;
-let fx={joint:0,pill:0,lsd:0,drag:0,ether:0},teq={stage:0,wait:0},sombrero=false,musicPref=null,smokeIn=0,eth=1;
+let fx={joint:0,pill:0,lsd:0,drag:0,ether:0},teq={stage:0,wait:0},sombrero=false,musicPref=null,smokeIn=0,eth=1,intro=null,seen={};
 try{hi=+localStorage.getItem('knobRunnerHi')||0}catch(e){}
 const p={x:60,y:0,vy:0,duck:false,duckHeld:false,onGround:true,canFart:true,leg:0};
 const clouds=[{x:200,y:50},{x:520,y:80},{x:760,y:40}];
@@ -42,6 +42,8 @@ const taunts=["Not bad for a gobshite.","Keep her lit!","Ye wee ripper.","Still 
 const signTexts=["NO WANKING ON SITE","CAUTION: FALLING NUTSACKS","MIND YER BOLLOCKS","HARD HATS. NOT HARD-ONS.","BUILDER'S ARSE ZONE","TITS AHEAD 200 m","PPE: PANTS PLEASE, EEJIT","DUCK OR GET DICKED","NO PISSING ON THE SCAFFOLD","NO DRUGS ON SITE (EXCEPT ETHER)"];
 const DRUGS=['joint','pill','lsd','teq','bud','ether'];
 const SZ={joint:[28,12],pill:[20,20],lsd:[20,20],teq:[16,20],salt:[14,22],lemon:[22,12],bud:[14,24],ether:[16,28]};
+const INTRO={joint:"Bro.. are your eyes red bro?",pill:"Who wants a hug? EVERYONE wants a hug.",lsd:"The cones are talking to me, man.",teq:"Shot. Salt. Lemon. Don't fuck up the order.",bud:"Dessie... is that a dress?",ether:"Which way is forward, lads?"};
+const INAME={joint:'JOINT',pill:'PILL',lsd:'ACID',teq:'TEQUILA',bud:'LAGER',ether:'ETHER'};
 const pick=a=>a[Math.random()*a.length|0];
 const say=s=>bubble={text:s,ttl:150};
 
@@ -131,7 +133,7 @@ function steam(px,py){for(let i=0;i<8;i++)puffs.push({x:px+Math.random()*30-15,y
 function clearFx(){fx={joint:0,pill:0,lsd:0,drag:0,ether:0};teq={stage:0,wait:0};sombrero=false;musicPref=null;eth=1}
 
 function reset(){score=0;scoreF=0;dist=0;speed=6;obs=[{type:'knob',x:W+20,y:GROUND-100,w:62,h:22,vx:1.5}];spawnIn=500;
-  p.y=0;p.vy=0;p.duck=false;p.onGround=true;p.canFart=true;craic=0;lastMilestone=0;nice=0;flash=0;locked=0;puffs=[];bubble=null;nextBubble=300;sign=null;signIn=100;eggs={};beers=0;piss=0;stream=null;clearFx();state='run'}
+  p.y=0;p.vy=0;p.duck=false;p.onGround=true;p.canFart=true;craic=0;lastMilestone=0;nice=0;flash=0;locked=0;puffs=[];bubble=null;nextBubble=300;sign=null;signIn=100;eggs={};beers=0;piss=0;stream=null;clearFx();intro=null;state='run'}
 function jump(){
   try{audio().resume()}catch(e){}
   if(state==='idle'||(state==='dead'&&performance.now()-deadAt>400)){reset();return}
@@ -196,6 +198,7 @@ function spawn(gap){
   if(r2<.18)obs.push({type:'pint',x:px,y:Math.random()<.5?GROUND-85:GROUND-45,w:20,h:26,vx:0});
   else if(score>30&&r2<.36&&teq.stage===0){
     const k=pick(DRUGS),[w,h]=SZ[k];
+    if(!seen[k]){seen[k]=1;intro={k,t:0};try{tone(55,audio().currentTime,.35,'triangle',.06,{from:-12,slide:.3})}catch(e){}}
     // ether is the bad one: head height, duck under it
     obs.push({type:'drug',kind:k,x:px,y:k==='ether'?GROUND-62:(Math.random()<.5?GROUND-85:GROUND-45),w,h,vx:0});
   }
@@ -512,12 +515,12 @@ function drawDrug(o){
     case'bud':
       x.fillStyle='#c8102e';x.fillRect(X+1,Y+2,12,22);x.strokeRect(X+1,Y+2,12,22);
       x.fillStyle='#ddd';x.fillRect(X+2,Y,10,3);x.fillStyle='#fff';x.fillRect(X+1,Y+9,12,7);
-      x.fillStyle='#c8102e';x.font=`bold 5px ${FONT}`;x.textAlign='center';x.fillText('LAGER',X+7,Y+14.5);
+      x.fillStyle='#c8102e';x.font=`bold 3.8px ${FONT}`;x.textAlign='center';x.fillText('LAGER',X+7,Y+14.5);
       break;
     case'ether':
       x.fillStyle='#7a4a1c';x.fillRect(X+2,Y+9,12,19);x.strokeRect(X+2,Y+9,12,19);x.fillRect(X+5,Y+2,6,8);x.strokeRect(X+5,Y+2,6,8);
       x.fillStyle=INK;x.fillRect(X+4,Y,8,3);x.fillStyle='#fff';x.fillRect(X+3,Y+14,10,8);
-      x.fillStyle=INK;x.font=`bold 4.5px ${FONT}`;x.textAlign='center';x.fillText('ETHER',X+8,Y+19.5);
+      x.fillStyle=INK;x.font=`bold 3.4px ${FONT}`;x.textAlign='center';x.fillText('ETHER',X+8,Y+19.5);
       break;
   }
 }
@@ -611,9 +614,42 @@ function draw(){
   }
 }
 
+function wrap(s,maxW){const out=[];let cur='';for(const w of s.split(' ')){const tr=cur?cur+' '+w:w;if(x.measureText(tr).width>maxW&&cur){out.push(cur);cur=w}else cur=tr}out.push(cur);return out}
+function drawIntro(){
+  const k=intro.k,a=Math.min(1,intro.t/8),sc=.6+.4*(1-Math.pow(1-a,3)),fade=intro.t>135?(150-intro.t)/15:1;
+  x.save();x.globalAlpha=Math.max(0,fade);
+  x.fillStyle='rgba(30,30,30,.35)';x.fillRect(0,0,W,H);
+  x.translate(W/2,H/2);x.scale(sc,sc);x.translate(-W/2,-H/2);
+  const cx=110,cy=28,cw=580,ch=170,px0=cx+10,py0=cy+10,pw=230,ph=ch-20,gy=cy+ch-28,gx=cx+175;
+  x.fillStyle='#fff';x.strokeStyle=INK;x.lineWidth=3;x.fillRect(cx,cy,cw,ch);x.strokeRect(cx,cy,cw,ch);
+  x.save();x.beginPath();x.rect(px0,py0,pw,ph);x.clip();
+  x.fillStyle='#f0ede6';x.fillRect(px0,py0,pw,ph);
+  if(k==='pill'){x.lineWidth=2;for(let i=0;i<4;i++){x.strokeStyle=`hsla(${(i*90+t*3)%360},100%,55%,.45)`;x.beginPath();x.moveTo(i%2?px0+pw:px0,py0);x.lineTo(px0+pw/2+Math.sin(t*.05+i*1.7)*pw*.6,gy);x.stroke()}}
+  x.fillStyle=INK;x.fillRect(px0,gy,pw,2);
+  const [iw,ih]=SZ[k];x.save();x.translate(cx+62,cy+72);x.scale(3,3);drawDrug({kind:k,x:-iw/2,y:-ih/2});x.restore();
+  // our guy already feeling it
+  const sv={fx:{...fx},som:sombrero,py:p.y,pd:p.duck,cr:craic,lk:locked};
+  fx={joint:0,pill:0,lsd:0,drag:0,ether:0};sombrero=false;p.y=0;p.duck=false;craic=0;locked=0;
+  if(k==='joint')fx.joint=1;if(k==='pill')fx.pill=1;if(k==='bud')fx.drag=1;if(k==='teq')sombrero=true;
+  x.save();x.translate(gx,gy);
+  if(k==='ether')x.rotate(Math.sin(t*.08)*.12);
+  x.scale(k==='ether'?-2:2,2);x.translate(-(p.x+18),-GROUND);drawPlayer();x.restore();
+  fx=sv.fx;sombrero=sv.som;p.y=sv.py;p.duck=sv.pd;craic=sv.cr;locked=sv.lk;
+  if(k==='joint'){x.fillStyle='rgba(170,170,170,.55)';for(let i=0;i<4;i++){const ph2=(t*.6+i*12)%48;circ(gx+28+ph2*.3,gy-80-ph2,3+ph2*.12)}}
+  if(k==='ether'){x.fillStyle=INK;x.font=`bold 18px ${FONT}`;x.textAlign='center';x.fillText('?',gx-30+Math.sin(t*.1)*4,gy-110);x.fillText('?',gx+26,gy-118+Math.sin(t*.13)*4)}
+  if(k==='lsd'){x.save();x.globalCompositeOperation='color';const g=x.createLinearGradient(px0+(t*3)%pw-pw,0,px0+(t*3)%pw+pw,py0+ph);
+    ['#ff0040','#ff9900','#ffee00','#00dd55','#0099ff','#9933ff','#ff0040'].forEach((cc,i)=>g.addColorStop(i/6,cc));x.globalAlpha=.8;x.fillStyle=g;x.fillRect(px0,py0,pw,ph);x.restore()}
+  x.restore();
+  x.strokeStyle=INK;x.lineWidth=2;x.strokeRect(px0,py0,pw,ph);
+  x.fillStyle='#9a9a9a';x.textAlign='left';x.font=`bold 12px ${FONT}`;x.fillText('INCOMING: '+INAME[k],cx+256,cy+36);
+  x.fillStyle=INK;x.font=`bold 20px ${FONT}`;wrap(INTRO[k],cw-272).forEach((l,i)=>x.fillText(l,cx+256,cy+72+i*27));
+  x.restore();
+}
+
 let last=performance.now();
 function loop(now){
   const raw=Math.min(3,(now-last)/16.67);last=now;
+  if(intro){intro.t+=raw;t+=raw*.5;if(intro.t>=150)intro=null;draw();if(intro)drawIntro();requestAnimationFrame(loop);return}
   if(state==='run')for(const k in fx)if(fx[k]>0)fx[k]=Math.max(0,fx[k]-raw);
   const tgt=fx.ether>0&&state==='run'?-1:1;eth+=Math.max(-raw/50,Math.min(raw/50,tgt-eth));
   update(raw*(fx.joint>0?.55:1)*(fx.pill>0?1.45:1)*Math.abs(eth));
@@ -624,6 +660,7 @@ requestAnimationFrame(loop);
 
 const UPK=['Space','ArrowUp','KeyW'],DNK=['ArrowDown','KeyS'];
 addEventListener('keydown',e=>{
+  if(intro&&state==='run'){e.preventDefault();if(intro.t>20)intro=null;return}
   let up=UPK.includes(e.code),dn=DNK.includes(e.code);
   if(up||dn)e.preventDefault();
   if(eth<0&&state==='run')[up,dn]=[dn,up];
@@ -637,6 +674,7 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{if(UPK.includes(e.code)||DNK.includes(e.code))p.duckHeld=false});
 c.addEventListener('pointerdown',e=>{
+  if(intro&&state==='run'){if(intro.t>20)intro=null;return}
   if(state!=='run'){jump();return}
   const r=c.getBoundingClientRect(),low=(e.clientY-r.top)/r.height>.62;
   if(low!==(eth<0))p.duckHeld=true;else jump();
