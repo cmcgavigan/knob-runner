@@ -862,7 +862,7 @@ function ui(){
   $('pz').classList.toggle('on',state==='run'&&!md);
   $('pp').classList.toggle('on',poisonMode&&!md&&state!=='loading');
   $('rvb').style.display=state==='dead'&&reviveOn?'':'none';
-  const lt=darkMode?'LIGHTS ON':'DARK MODE';if($('lgb').textContent!==lt)$('lgb').textContent=lt;
+  const lt=darkMode?'LIGHTS ON':'DARK MODE';const lb=$('lgb');if(lb.dataset.t!==lt){lb.dataset.t=lt;lb.textContent=lt}
 }
 
 /* ---------- HELP: mammy on the phone ---------- */
@@ -1018,7 +1018,9 @@ function fakeShut(){
 const pQuit=closeChain,pClose=closeChain;
 let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){hiddenAt=performance.now();return}
+  if(document.hidden){hiddenAt=performance.now();try{ac&&ac.suspend()}catch(e){}return}
+  try{ac&&ac.resume()}catch(e){}
+  if(state==='run')pauseT=Math.max(pauseT,90);
   if(hiddenAt&&performance.now()-hiddenAt>3000&&state!=='loading'){award('tabber');say(pick(['Back already? Wash yer hands.','Where were you? Don\'t answer that.','Oh, ye\'re back. Finished, were ye?','Clear yer history, ya animal.']))}
 });
 
