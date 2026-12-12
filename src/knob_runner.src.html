@@ -91,8 +91,10 @@ new MutationObserver(ms=>{if(LANG==='en')return;for(const m of ms){if(m.type==='
 const c=document.getElementById('c'),x=c.getContext('2d');
 const W=800,H=240,GROUND=200,INK='#535353',BG='#f7f7f7',VEST='#ff7a00',PINK='#e0607e',DENIM='#4a6fa5',BEER='#d99a1e',FART='rgba(140,170,60,.45)',PISS='#e8d23a',SKIN='#d8c7a8',LOO='#3a7d44',DRESS='#ff6fb5';
 const FONT='"Courier New",monospace';
-c.width=W;c.height=H;
-const off=document.createElement('canvas');off.width=W;off.height=H;const ox=off.getContext('2d');
+// ---- sharp canvas: backing store is 1x or 2x the 800x240 game units
+let S=1;const off=document.createElement('canvas');const ox=off.getContext('2d');
+function fit(force){const n=force||(c.clientWidth*(window.devicePixelRatio||1)/W>1.4?2:1);if(n===S&&c.width===W*S)return;S=n;c.width=off.width=W*S;c.height=off.height=H*S}
+c.width=off.width=W;c.height=off.height=H;fit();addEventListener('resize',()=>fit());if(window.ResizeObserver)new ResizeObserver(()=>fit()).observe(c);
 
 let state='loading',score=0,scoreF=0,hi=0,speed=6,dist=0,obs=[],t=0,spawnIn=500,craic=0,flash=0,msg='',nice=0,lastMilestone=0,deadAt=0,buf='',locked=0,puffs=[],bubble=null,nextBubble=300,sign=null,signIn=100,eggs={},beers=0,piss=0,stream=null;
 let fx={joint:0,pill:0,lsd:0,drag:0,ether:0},teq={stage:0,wait:0},sombrero=false,musicPref=null,smokeIn=0,eth=1,intro=null,seen={};
@@ -713,7 +715,7 @@ const drawers={boob:drawBoobs,tower:drawTower,knob:drawKnob,drop:drawDrop,arse:d
 const FXLAB={joint:['STONED','#3a8a3a'],pill:["BUZZIN'",'#3b7dd8'],lsd:["TRIPPIN' BALLS",'#b04dff'],drag:['DOLORES','#ff4fa3'],ether:["ETHER'D",'#7a4a1c']};
 
 function draw(){
-  x.fillStyle=BG;x.fillRect(0,0,W,H);
+  x.setTransform(S,0,0,S,0,0);x.fillStyle=BG;x.fillRect(0,0,W,H);
   x.save();
   if(locked>0||fx.ether>0){x.translate(W/2,H/2);x.rotate(Math.sin(t*.06)*(fx.ether>0?.06:.035));x.translate(-W/2,-H/2)}
   x.fillStyle=BG;x.fillRect(-40,-40,W+80,H+80);
@@ -764,9 +766,9 @@ function draw(){
   // acid: wavy slices + rolling rainbow over everything
   if(fx.lsd>0&&state==='run'){
     const k=Math.min(1,fx.lsd/60,(720-fx.lsd)/60+.2);
-    ox.clearRect(0,0,W,H);ox.drawImage(c,0,0);
+    ox.clearRect(0,0,off.width,off.height);ox.drawImage(c,0,0);
     x.fillStyle=BG;x.fillRect(0,0,W,H);
-    for(let y=0;y<H;y+=3)x.drawImage(off,0,y,W,3,Math.sin(y*.045+t*.12)*7*k,y+Math.sin(y*.03+t*.07)*2*k,W,3);
+    for(let y=0;y<H;y+=3)x.drawImage(off,0,y*S,off.width,3*S,Math.sin(y*.045+t*.12)*7*k,y+Math.sin(y*.03+t*.07)*2*k,W,3);
     x.save();x.globalCompositeOperation='color';x.globalAlpha=.75*k;
     const x0=(t*4)%W-W,g=x.createLinearGradient(x0,0,x0+2*W,H);
     ['#ff0040','#ff9900','#ffee00','#00dd55','#0099ff','#9933ff','#ff0040'].forEach((cc,i)=>g.addColorStop(i/6,cc));
@@ -775,8 +777,8 @@ function draw(){
   // ether: squeeze in as the world stops, flip at the standstill, open back out
   if(eth<.999){
     const s=(Math.sign(eth)||1)*(.55+.45*Math.abs(eth));
-    ox.clearRect(0,0,W,H);ox.drawImage(c,0,0);x.fillStyle=BG;x.fillRect(0,0,W,H);
-    x.save();x.translate(W/2,0);x.scale(s,1);x.drawImage(off,-W/2,0);x.restore();
+    ox.clearRect(0,0,off.width,off.height);ox.drawImage(c,0,0);x.fillStyle=BG;x.fillRect(0,0,W,H);
+    x.save();x.translate(W/2,0);x.scale(s,1);x.drawImage(off,-W/2,0,W,H);x.restore();
   }
   drawExtras();
 }
