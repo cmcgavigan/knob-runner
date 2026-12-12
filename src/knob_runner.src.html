@@ -4,6 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Knob Runner</title>
+<meta name="description" content="A tardigrade in a hard hat legs it across a building site. Crude, daft, 18+. Tap to play, sound on.">
+<meta property="og:description" content="A tardigrade in a hard hat legs it across a building site. Crude, daft, 18+. Tap to play, sound on.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Knob Runner">
+<meta property="og:title" content="Knob Runner">
+<meta property="og:url" content="https://cmcgavigan.github.io/knob-runner/">
+<meta property="og:image" content="https://cmcgavigan.github.io/knob-runner/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Knob Runner">
+<meta name="theme-color" content="#f7f7f7">
 <meta name="claude:search" content="Knob Runner is a crude adult endless-runner game in the style of an offline browser dino game. A tardigrade in a hard hat and hi-vis vest runs across a building site, jumping and ducking past cartoon obstacles and grabbing joke power-ups that change the music and the screen. Tap or press space to jump, hold down to duck.">
 <style>
 html,body{margin:0;height:100%;background:#f7f7f7;overflow:hidden;font-family:"Courier New",monospace}
@@ -1409,6 +1426,15 @@ function pSelfie(){
     const im=new Image();im.onload=()=>{faceImg=im;closeMd();award('selfie');say(pick(["Christ. Is that yer actual face?","Well. Pucifer's had worse days.","Hard as nails. Face like a slapped arse."]))};im.src=shot;
   };
 }
+
+/* ---------- share kit: offline play ---------- */
+ACH.offline=["No Signal, No Shame","Played with no internet. Like the dinosaur before ye."];
+try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+function offlineGag(){
+  if(state==='loading')return void setTimeout(offlineGag,1000);
+  if(!navigator.onLine&&(state==='idle'||state==='run')){award('offline');say("No internet? Sound. No witnesses.")}
+}
+setTimeout(offlineGag,7000);addEventListener('offline',offlineGag);
 
 /* ---------- language picker ---------- */
 function pLang(first){
