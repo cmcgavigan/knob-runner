@@ -1145,7 +1145,7 @@ function blockKeys(e){
   if(state!=='run'&&UPK.includes(e.code)){const n=performance.now();spam=spam.filter(q=>n-q<2000);spam.push(n);if(spam.length>=8){spam=[];say("Easy, tiger. It's a game, not yer knob.")}}
   if(state==='loading'||mdOpen()||$('blk'))return true;
   if(fakeOn()){e.preventDefault();moveFake();return true}
-  if(e.code==='KeyP'&&state==='run'){doPause();return true}
+  if(e.code==='KeyP'&&state==='run')doPause();
   return false;
 }
 function blockPointer(e){
@@ -1382,9 +1382,9 @@ function slagBox(link){openMd('<b>Copy this, ya luddite</b><br><input id="slk" r
 function pSlag(){
   const home=(document.querySelector('meta[property="og:url"]')||{}).content||location.origin+location.pathname,url=home+'?s='+score+'&n='+myAlias(),text=tr('I got '+score+' on Knob Runner. Beat that, ya gobshite.');
   award('chalSent');
-  if(navigator.share){try{navigator.share({title:'Knob Runner',text,url}).catch(()=>{})}catch(e){}}
-  else if(navigator.clipboard){try{navigator.clipboard.writeText(text+' '+url).then(()=>note('Link copied.',"Go ruin someone's evening."),()=>slagBox(url))}catch(e){slagBox(url)}}
-  else slagBox(url);
+  const copy=()=>{if(navigator.clipboard){try{navigator.clipboard.writeText(text+' '+url).then(()=>note('Link copied.',"Go ruin someone's evening."),()=>slagBox(url))}catch(e){slagBox(url)}}else slagBox(url)};
+  if(navigator.share){try{navigator.share({title:'Knob Runner',text,url}).catch(e=>{if(!e||e.name!=='AbortError')copy()})}catch(e){copy()}}
+  else copy();
 }
 function slagUi(){
   $('slb').style.display=state==='dead'&&score>0?'':'none';
@@ -1514,11 +1514,11 @@ addEventListener('keydown',e=>{
   if(up){if(!e.repeat)jump()}else if(dn)p.duckHeld=true;
   if(e.key.length===1){
     buf=(buf+e.key.toLowerCase()).slice(-10);
-    if(buf.endsWith('pints')&&state==='run'){buf='';beers=0;piss+=5;locked=360;say("Five pints in. Stand back.")}
+    if(buf.endsWith('pints')&&state==='run'){buf='';pauseT=0;beers=0;piss+=5;locked=360;say("Five pints in. Stand back.")}
     if(buf.endsWith('gonzo')&&state==='run'){buf='';applyDrug(pick(DRUGS))}
-    if(buf.endsWith('poison')){buf='';togglePoison()}
+    if(buf.endsWith('poison')){buf='';pauseT=0;togglePoison()}
     if(buf.endsWith('selfie')){buf='';if(state!=='run')pSelfie()}
-    if(buf.endsWith('pucifer')){buf='';walkers.push({type:'pucifer',x:-60,vx:1.3,t:0});award('pucifer')}
+    if(buf.endsWith('pucifer')){buf='';pauseT=0;walkers.push({type:'pucifer',x:-60,vx:1.3,t:0});award('pucifer')}
     if(buf.endsWith('craic')&&state==='run'){craic=480;buf='';[523,659,784,1047].forEach((n,i)=>setTimeout(()=>beep(n,.12,'triangle',.06),i*90))}
   }
 });

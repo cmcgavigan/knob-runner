@@ -70,6 +70,21 @@ async def main():
         mo = await pg.evaluate("mdOpen()")
         rep(not errs and mo is False, '5 cancelled share', f'{errs} {mo}'); await ctx.close()
 
+        # share sheet exists but is refused (an embedded copy, a browser with no share targets): fall back to copying, then to the copy box
+        REFUSE = "navigator.share=()=>Promise.reject(new DOMException('x','NotAllowedError'));"
+        ctx, pg, errs = await open_page(b, '', REFUSE + "Object.defineProperty(navigator,'clipboard',{value:{writeText:t=>{window.__clip=t;return Promise.resolve()}},configurable:true});")
+        await pg.evaluate(DIE); await pg.wait_for_timeout(600)
+        await pg.evaluate("mdOpen()&&closeMd()"); await pg.wait_for_timeout(200)
+        await pg.click('#slb'); await pg.wait_for_timeout(400)
+        r = await pg.evaluate("[window.__clip||'',notice&&notice.text]")
+        rep('?s=6&n=' in r[0] and r[1] == 'Link copied.' and not errs, '5 refused share copies the link', f'{r} {errs}'); await ctx.close()
+        ctx, pg, errs = await open_page(b, '', REFUSE + "Object.defineProperty(navigator,'clipboard',{value:{writeText:()=>Promise.reject(new Error('no'))},configurable:true});")
+        await pg.evaluate(DIE); await pg.wait_for_timeout(600)
+        await pg.evaluate("mdOpen()&&closeMd()"); await pg.wait_for_timeout(200)
+        await pg.click('#slb'); await pg.wait_for_timeout(400)
+        v = await pg.evaluate("$('slk')?$('slk').value:''")
+        rep('?s=6&n=' in v and not errs, '5 refused share and clipboard shows the copy box', f'{v} {errs}'); await ctx.close()
+
         NOSHARE = "Object.defineProperty(navigator,'share',{value:undefined,configurable:true});"
         ctx, pg, errs = await open_page(b, '', NOSHARE + "Object.defineProperty(navigator,'clipboard',{value:{writeText:t=>{window.__clip=t;return Promise.resolve()}},configurable:true});")
         await pg.evaluate(DIE); await pg.wait_for_timeout(600)
