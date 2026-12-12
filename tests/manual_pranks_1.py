@@ -4,9 +4,9 @@ async def main():
     async with async_playwright() as pw:
         b=await pw.chromium.launch();pg=await b.new_page(viewport={'width':1000,'height':560})
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
-        await pg.goto('file://'+__import__('os').path.abspath(__import__('os').path.join(__import__('os').path.dirname(__file__),'..','index.html')))
+        await pg.goto('file://'+__import__('os').path.abspath(__import__('os').path.join(__import__('os').path.dirname(__file__),'..','index.html')));await pg.evaluate("localStorage.setItem('knobRunnerLang','en');localStorage.setItem('knobRunnerCaptcha','1')");await pg.reload()
         await pg.wait_for_timeout(1600);await pg.screenshot(path='/tmp/p_load.png')
-        await pg.wait_for_timeout(3600);R={'after loading':await pg.evaluate("state")}
+        await pg.wait_for_timeout(3600);R={'after loading':await pg.evaluate("state")};await pg.evaluate("mdOpen()&&closeMd()");await pg.wait_for_timeout(200)
         R['ui bar shown']=await pg.evaluate("$('ui').classList.contains('on')")
         # each modal opens and closes
         async def settle():

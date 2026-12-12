@@ -58,7 +58,7 @@ async def main():
         await pg.click('#slb'); await pg.wait_for_timeout(300)
         r = await pg.evaluate("[window.__shared&&__shared.url,window.__shared&&__shared.text,localStorage.knobRunnerAlias,NAMES.length,!!ach.chalSent]")
         url, text, al, nn, sent = r
-        ok = bool(url) and url.endswith('?s=6&n=' + str(al)) and url.count('?') == 1 and str(al).isdigit() and 0 <= int(al) < nn
+        ok = bool(url) and url.startswith('https://cmcgavigan.github.io/knob-runner/?s=') and url.endswith('?s=6&n=' + str(al)) and url.count('?') == 1 and str(al).isdigit() and 0 <= int(al) < nn
         rep(ok, '4 share url', str(r))
         rep(bool(text) and '6' in text and sent, '4 share text and ach', str(r))
         rep(not errs, '4 no errors', str(errs)); await ctx.close()
