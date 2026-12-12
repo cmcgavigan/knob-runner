@@ -53,7 +53,7 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="ui"><button data-a="lang" title="Language">&#127760;</button><button data-a="help">HELP</button><button data-a="back">BACK</button><button data-a="settings">SETTINGS</button><button data-a="rate">RATE</button><button data-a="terms">T&amp;C</button><button data-a="credits">CREDITS</button><button data-a="lights" id="lgb">DARK MODE</button><button data-a="share">SHARE</button><button data-a="pro">GO PRO</button><button data-a="quit">QUIT</button><button data-a="revive" id="rvb">REVIVE &euro;0.99</button></div>
+<div id="ui"><button data-a="lang" title="Language">&#127760;</button><button data-a="help">HELP</button><button data-a="back">BACK</button><button data-a="settings">SETTINGS</button><button data-a="rate">RATE</button><button data-a="terms">T&amp;C</button><button data-a="credits">CREDITS</button><button data-a="lights" id="lgb">DARK MODE</button><button data-a="share">SHARE</button><button data-a="pro">GO PRO</button><button data-a="quit">QUIT</button><button data-a="revive" id="rvb">REVIVE &euro;0.99</button><button data-a="slag" id="slb">SLAG A MATE</button></div>
 <div id="pp"><b>PICK YER POISON</b><button data-k="joint">1 JOINT</button><button data-k="pill">2 PILL</button><button data-k="lsd">3 ACID</button><button data-k="teq">4 TEQUILA</button><button data-k="bud">5 LAGER</button><button data-k="ether">6 ETHER</button><button data-k="pints">7 FIVE PINTS</button><button data-k="off">OFF</button></div>
 <button id="pz">PAUSE</button>
 <button id="fx" title="Close">&#10005;</button>
@@ -1197,7 +1197,7 @@ function drawExtras(){
     x.fillStyle=INK;x.fillRect(0,GROUND,W,2);
   }
 }
-document.querySelectorAll('#ui button').forEach(b=>b.addEventListener('click',()=>{({lang:()=>pLang(false),help:pHelp,back:pBack,settings:pSettings,rate:pRate,terms:pTerms,credits:pCredits,lights:()=>{darkMode=!darkMode},quit:pQuit,revive:pRevive,share:pShare,pro:pPro})[b.dataset.a]();b.blur()}));
+document.querySelectorAll('#ui button').forEach(b=>b.addEventListener('click',()=>{({slag:pSlag,lang:()=>pLang(false),help:pHelp,back:pBack,settings:pSettings,rate:pRate,terms:pTerms,credits:pCredits,lights:()=>{darkMode=!darkMode},quit:pQuit,revive:pRevive,share:pShare,pro:pPro})[b.dataset.a]();b.blur()}));
 document.querySelectorAll('#pp button').forEach(b=>b.addEventListener('click',()=>{b.dataset.k==='off'?togglePoison():poisonStage(b.dataset.k);b.blur()}));
 $('pz').addEventListener('click',()=>{doPause();$('pz').blur()});
 $('fx').addEventListener('click',()=>{idleT=0;if(!mdOpen())pClose();$('fx').blur()});
@@ -1244,6 +1244,7 @@ function runExtras2(f){
   return false;
 }
 function tickExtras2(raw){
+  slagUi();
   for(const w of walkers){w.t+=raw;w.x+=(w.type==='streak'&&state==='run'?w.vx:w.vx)*raw}
   walkers=walkers.filter(w=>w.x>-80&&w.x<W+120);
   if(ghost){ghost.t+=raw;if(ghost.t<2){[72,76,79,84,88].forEach((m,i)=>tonesAt([[m,i*.09,.6,'triangle',.04]]));award('ghost')}if(ghost.t>220)ghost=null}
@@ -1295,6 +1296,7 @@ function drawExtras2(){
   if(notice){const sl=Math.min(1,notice.t/12,(230-notice.t)/12),y0=H-sl*52;
     x.save();x.fillStyle='#fff';x.strokeStyle=notice.col;x.lineWidth=3;x.fillRect(W/2-210,y0,420,46);x.strokeRect(W/2-210,y0,420,46);
     x.fillStyle=notice.col;x.font=`bold 13px ${FONT}`;x.textAlign='center';x.fillText(notice.text,W/2,y0+19);x.fillStyle=INK;x.font=`11px ${FONT}`;x.fillText(notice.sub,W/2,y0+36);x.restore()}
+  drawChallenge();
 }
 
 /* ---------- modals ---------- */
@@ -1352,6 +1354,30 @@ function pPro(){
   $('pb').onclick=()=>{award('pro');$('pb').disabled=true;$('pm').textContent='Processing...';setTimeout(()=>{if($('pm')){$('pm').innerHTML="Card declined. Even yer bank's embarrassed.<br><button onclick='closeMd()'>FAIR ENOUGH</button>"}},1400)};
 }
 
+
+/* ================= slag a mate: challenge link ================= */
+ACH.chalSent=["Shit Stirrer","Sent a mate yer score. Stirring it."];ACH.chalBeat=["Up Yours","Beat a mate's score. Now rub it in."];
+const numOK=v=>typeof v==='string'&&/^\d{1,5}$/.test(v);
+const parseChal=()=>{try{const q=new URLSearchParams(location.search),s=q.get('s'),n=q.get('n');if(!numOK(s)||!numOK(n))return null;const a=+s,b=+n;return a>=1&&b<NAMES.length?{s:a,n:b,beaten:false}:null}catch(e){return null}};
+let challenge=parseChal();
+function myAlias(){let a=-1;try{const v=localStorage.getItem('knobRunnerAlias');if(numOK(v)&&+v<NAMES.length)a=+v}catch(e){}if(a<0){a=Math.random()*NAMES.length|0;try{localStorage.setItem('knobRunnerAlias',String(a))}catch(e){}}return a}
+function slagBox(link){openMd('<b>Copy this, ya luddite</b><br><input id="slk" readonly style="width:90%;margin:10px 0"><br><button id="slx">DONE</button>');$('slk').value=link;$('slx').onclick=closeMd}
+function pSlag(){
+  const url=location.origin+location.pathname+'?s='+score+'&n='+myAlias(),text=tr('I got '+score+' on Knob Runner. Beat that, ya gobshite.');
+  award('chalSent');
+  if(navigator.share){try{navigator.share({title:'Knob Runner',text,url}).catch(()=>{})}catch(e){}}
+  else if(navigator.clipboard){try{navigator.clipboard.writeText(text+' '+url).then(()=>note('Link copied.',"Go ruin someone's evening."),()=>slagBox(url))}catch(e){slagBox(url)}}
+  else slagBox(url);
+}
+function slagUi(){
+  $('slb').style.display=state==='dead'&&score>0?'':'none';
+  if(challenge&&!challenge.beaten&&state==='run'&&score>challenge.s){challenge.beaten=true;burst();setTimeout(burst,150);setTimeout(burst,300);award('chalBeat');say('Up yours, '+NAMES[challenge.n]+'!')}
+}
+function drawChallenge(){
+  if(!challenge)return;
+  if(state==='idle')centerText(NAMES[challenge.n]+' got '+challenge.s+'. Beat it, ya gobshite.',156,13,(board.length||entry)?285:W/2);
+  else if(state==='run'&&!challenge.beaten){x.save();x.font=`bold 11px ${FONT}`;x.textAlign='right';x.fillStyle=INK;x.fillText('TO BEAT: '+challenge.s,W-12,40);x.restore()}
+}
 
 /* ================= selfie mode: your face on Pucifer ================= */
 let holdAt=performance.now()+12000+Math.random()*20000,holdTill=0;
